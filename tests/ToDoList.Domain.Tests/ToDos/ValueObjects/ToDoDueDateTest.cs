@@ -15,7 +15,7 @@ namespace ToDoList.Domain.Tests.ToDos.ValueObjects
 
             ToDoDueDate dueDate = ToDoDueDate.SetDate(value);
 
-            dueDate.value.Should().Be(value);
+            dueDate.Value.Should().Be(value);
         }
 
         [Fact]
@@ -23,7 +23,7 @@ namespace ToDoList.Domain.Tests.ToDos.ValueObjects
         {
             ToDoDueDate dueDate = ToDoDueDate.SetDate(null);
 
-            dueDate.value.Should().BeNull();
+            dueDate.Value.Should().BeNull();
         }
     }
 }

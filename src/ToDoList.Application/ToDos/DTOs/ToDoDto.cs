@@ -17,5 +17,5 @@ public sealed record ToDoDto(
         entity.ToDoDescription.Value,
         entity.ToDoStatus.Value,
         entity.ToDoCreationDate.Value,
-        entity.ToDoDueDate?.value);
+        entity.ToDoDueDate?.Value);
 }

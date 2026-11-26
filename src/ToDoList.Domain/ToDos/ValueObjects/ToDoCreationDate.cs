@@ -13,6 +13,11 @@ namespace ToDoList.Domain.ToDos.ValueObjects
             this.Value = value;
         }
 
+        public static ToDoCreationDate SetDate(DateTime date)
+        {
+            return new ToDoCreationDate(date);
+        }
+
         public static ToDoCreationDate SetDateNow()
         {
             return new ToDoCreationDate(DateTime.UtcNow);
