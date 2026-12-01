@@ -14,11 +14,24 @@ namespace ToDoList.Infrastructure
             IConfiguration configuration)
         {
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
             services.AddScoped<IToDoRepository, ToDoRepository>();
 
             return services;
+        }
+
+        public static IServiceProvider ApplyMigrations(this IServiceProvider serviceProvider)
+        {
+            using IServiceScope scope = serviceProvider.CreateScope();
+            AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            // Borramos la base de datos local antes de aplicar las migraciones para empezar de cero cada vez que se ejecuta el sistema (para entorno de desarrollo)
+            // dbContext.Database.EnsureDeleted();
+
+            dbContext.Database.Migrate();
+
+            return serviceProvider;
         }
     }
 }

@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Elementos de la solución/">
+    <File Path="docker-compose.yml" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ToDoList.API/ToDoList.API.csproj" />
     <Project Path="src/ToDoList.Application/ToDoList.Application.csproj" />
@@ -6,9 +9,9 @@
     <Project Path="src/ToDoList.Infrastructure/ToDoList.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ToDoList.API.IntegrationTests/ToDoList.API.IntegrationTests.csproj" />
     <Project Path="tests/ToDoList.Application.Tests/ToDoList.Application.Tests.csproj" />
     <Project Path="tests/ToDoList.Domain.Tests/ToDoList.Domain.Tests.csproj" />
     <Project Path="tests/ToDoList.Infrastructure.Tests/ToDoList.Infrastructure.Tests.csproj" />
-    <Project Path="tests/ToDoList.API.IntegrationTests/ToDoList.API.IntegrationTests.csproj" />
   </Folder>
 </Solution>

@@ -15,7 +15,7 @@ API REST de práctica en .NET. El objetivo es **aprender**, no terminar rápido.
 ## Stack
 
 - Última versión LTS de .NET, ASP.NET Core con **Controllers** (no Minimal APIs).
-- EF Core con SQLite.
+- EF Core con SQL Server.
 - Tests: xUnit, FluentAssertions 7.2.0 (no la 8), Bogus y Moq.
 - OpenAPI + Scalar para la documentación interactiva.
 - Todo el código (clases, métodos, variables) en inglés.
@@ -129,7 +129,7 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 | Proyecto | Paquetes |
 |---|---|
 | Application | `Microsoft.Extensions.DependencyInjection.Abstractions` |
-| Infrastructure | `Microsoft.EntityFrameworkCore.Sqlite` |
+| Infrastructure | `Microsoft.EntityFrameworkCore.SqlServer` |
 | API | `Microsoft.EntityFrameworkCore.Design`, `Scalar.AspNetCore` |
 | Domain.Tests | `FluentAssertions` 7.2.0, `Bogus` |
 | Application.Tests | `FluentAssertions` 7.2.0, `Bogus`, `Moq` |
@@ -146,4 +146,4 @@ Además de estos, solo se permiten los que traen las plantillas de `dotnet new`.
 - Arrange / Act / Assert separados por líneas en blanco, sin comentarios.
 - **Object Mothers**: clase `<Tipo>Mother` con un método estático `GenerateCorrectly(...)` con parámetros opcionales nullable; lo que no se pasa se genera con Bogus.
 - `ToDoEntityMother` vive en Domain.Tests y se reutiliza desde Application.Tests e Infrastructure.Tests.
-- Repositorio y tests de integración con **SQLite en memoria** (`Data Source=:memory:` con la conexión abierta). Nunca el proveedor `InMemory` de EF Core.
+- Repositorio y tests de integración con **SQL Server en memoria** (`Data Source=:memory:` con la conexión abierta). Nunca el proveedor `InMemory` de EF Core.
