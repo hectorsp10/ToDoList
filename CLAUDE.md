@@ -114,11 +114,11 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 
 | Método | Ruta | Éxito | Errores |
 |---|---|---|---|
-| POST | `/api/todos` | 201 + `Location` | 400 |
-| GET | `/api/todos/{id:guid}` | 200 | 404 |
-| GET | `/api/todos` | 200 (`[]` si está vacío) | — |
-| PATCH | `/api/todos/{id:guid}/status` | 200 | 400, 404 |
-| DELETE | `/api/todos/{id:guid}` | 204 | 404 |
+| POST | `/api/to-dos` | 201 + `Location` | 400 |
+| GET | `/api/to-dos/{id:guid}` | 200 | 404 |
+| GET | `/api/to-dos` | 200 (`[]` si está vacío) | — |
+| PATCH | `/api/to-dos/{id:guid}/status` | 200 | 400, 404 |
+| DELETE | `/api/to-dos/{id:guid}` | 204 | 404 |
 
 - Los contracts HTTP son distintos de los commands y DTOs de Application; se mapean en el controller.
 - `ExceptionHandlingMiddleware`: `InvalidToDoException` → 400, `ToDoNotFoundException` → 404 y cualquier otra → 500. Siempre con `ProblemDetails`.
