@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using ToDoList.Domain.ToDos.Entities;
 using ToDoList.Domain.ToDos.Repositories;
 using ToDoList.Domain.ToDos.ValueObjects;
@@ -27,6 +28,22 @@ namespace ToDoList.Infrastructure.ToDos
         {
             List<ToDoRepositoryEntity> rows = await dbContext.ToDos
                 .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
+            return rows.Select(ToDoMapper.ToEntity).ToList();
+        }
+
+        public async Task<List<ToDoEntity>> SearchAsync(ToDoSearchCriteria searchCriteria, CancellationToken cancellationToken)
+        {
+            List<ToDoRepositoryEntity> rows = await dbContext.ToDos
+                .AsNoTracking()
+                .Where(toDo =>
+                    (string.IsNullOrEmpty(searchCriteria.TitleContains) || toDo.Title.Contains(searchCriteria.TitleContains)) &&
+                    (!searchCriteria.DueDateFrom.HasValue || toDo.DueDate >= searchCriteria.DueDateFrom.Value) &&
+                    (!searchCriteria.DueDateTo.HasValue || toDo.DueDate <= searchCriteria.DueDateTo.Value) &&
+                    (!searchCriteria.CreationDateFrom.HasValue || toDo.CreationDate >= searchCriteria.CreationDateFrom.Value) &&
+                    (!searchCriteria.CreationDateTo.HasValue || toDo.CreationDate <= searchCriteria.CreationDateTo.Value)
+                )
                 .ToListAsync(cancellationToken);
 
             return rows.Select(ToDoMapper.ToEntity).ToList();

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using ToDoList.Application.ToDos.Services.Create;
+using ToDoList.Application.ToDos.Services.Search;
 
 namespace ToDoList.Application
 {
@@ -9,6 +10,7 @@ namespace ToDoList.Application
             (this IServiceCollection services)
         {
             services.AddScoped<IToDoCreator, ToDoCreator>();
+            services.AddScoped<IToDoSearcher, ToDoSearcher>();
 
             return services;
         }
