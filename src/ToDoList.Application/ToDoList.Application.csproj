@@ -15,10 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ToDoList.Application.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="ToDos\Services\Delete\" />
-    <Folder Include="ToDos\Services\Get\" />
-    <Folder Include="ToDos\Services\Search\" />
-    <Folder Include="ToDos\Services\Update\" />
   </ItemGroup>
 
 </Project>

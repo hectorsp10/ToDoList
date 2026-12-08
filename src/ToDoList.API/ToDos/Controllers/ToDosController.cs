@@ -1,0 +1,119 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using ToDoList.API.ToDos.Contracts;
+using ToDoList.Application.ToDos.DTOs;
+using ToDoList.Application.ToDos.Services.Create;
+using ToDoList.Application.ToDos.Services.Search;
+using ToDoList.Application.ToDos.Services.Update;
+using ToDoList.Domain.ToDos.ValueObjects;
+
+namespace ToDoList.API.ToDos.Controllers
+{
+    [ApiController]
+    [Route("api/to-dos")]
+    public class ToDosController : ControllerBase
+    {
+        private readonly IToDoCreator toDoCreator;
+        private readonly IToDoSearcher toDoSearcher;
+        private readonly IToDoUpdater toDoUpdater;
+
+        public ToDosController(
+            IToDoCreator toDoCreator, 
+            IToDoSearcher toDoSearcher, 
+            IToDoUpdater toDoUpdater)
+        {
+            this.toDoCreator = toDoCreator;
+            this.toDoSearcher = toDoSearcher;
+            this.toDoUpdater = toDoUpdater;
+        }
+
+        [HttpPost]
+        [ProducesResponseType<ToDoApiResponse>(StatusCodes.Status201Created)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ToDoApiResponse>> CreateToDo(
+            [FromBody] CreateToDoRequest request,
+            CancellationToken cancellationToken)
+        {
+            ToDoCreateCommand createCommand = new ToDoCreateCommand(
+                request.Title,
+                request.Description,
+                request.DueDate
+            );
+
+            ToDoDto dto = await toDoCreator.CreateAsync(createCommand, cancellationToken);
+
+            ToDoApiResponse response = new ToDoApiResponse
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Status = dto.Status,
+                CreationDate = dto.CreationDate,
+                DueDate = dto.DueDate
+            };
+
+            return Created($"/api/to-dos/{dto.Id}", response);
+        }
+
+        [HttpGet]
+        [ProducesResponseType<List<ToDoApiResponse>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<List<ToDoApiResponse>>> SearchToDos(
+            [FromQuery] SearchToDoRequest request,
+            CancellationToken cancellationToken)
+        {
+            ToDoSearchQuery toDoSearchQuery = new ToDoSearchQuery(
+                request.TitleContains,
+                request.DueDateFrom,
+                request.DueDateTo,
+                request.CreationDateFrom,
+                request.CreationDateTo
+            );
+
+            List<ToDoDto> toDoDtos = await toDoSearcher.SearchAsync(toDoSearchQuery, cancellationToken);
+
+            List<ToDoApiResponse> responses = toDoDtos.Select(dto => new ToDoApiResponse
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Status = dto.Status,
+                CreationDate = dto.CreationDate,
+                DueDate = dto.DueDate
+            }).ToList();
+
+            return Ok(responses);
+        }
+
+        [HttpPut("{id:guid}")]
+        [ProducesResponseType<ToDoApiResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ToDoApiResponse>> UpdateToDo(
+            [FromRoute] Guid id,
+            [FromBody] UpdateToDoRequest request,
+            CancellationToken cancellationToken)
+        {
+            ToDoUpdateCommand updateCommand = new ToDoUpdateCommand(
+                id,
+                request.Title,
+                request.Description,
+                (ToDoStatusEnum)request.Status,
+                request.DueDate
+            );
+
+            ToDoDto dto = await toDoUpdater.UpdateAsync(updateCommand, cancellationToken);
+
+            ToDoApiResponse response = new ToDoApiResponse
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Status = dto.Status,
+                CreationDate = dto.CreationDate,
+                DueDate = dto.DueDate
+            };
+
+            return Ok(response);
+        }
+    }
+}

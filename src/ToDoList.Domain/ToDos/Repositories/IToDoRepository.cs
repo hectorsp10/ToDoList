@@ -10,6 +10,7 @@ namespace ToDoList.Domain.ToDos.Repositories
     {
         Task<ToDoEntity?> GetByIdAsync(ToDoId toDoId, CancellationToken cancellationToken);
         Task<List<ToDoEntity>> ListAllAsync(CancellationToken cancellationToken);
+        Task<List<ToDoEntity>> SearchAsync(ToDoSearchCriteria searchCriteria, CancellationToken cancellationToken);
         Task CreateAsync(ToDoEntity toDoEntity, CancellationToken cancellationToken);
         Task UpdateAsync(ToDoEntity toDoEntity, CancellationToken cancellationToken);
         Task DeleteAsync(ToDoId toDoId, CancellationToken cancellationToken);

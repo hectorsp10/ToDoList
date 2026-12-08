@@ -5,11 +5,11 @@ namespace ToDoList.Domain.ToDos.ValueObjects
 {
     public sealed class ToDoDueDate
     {
-        public DateTime? value { get; }
+        public DateTime? Value { get; }
 
         private ToDoDueDate(DateTime? value)
         {
-            this.value = value;
+            this.Value = value;
         }
 
         public static ToDoDueDate SetDate(DateTime? value)

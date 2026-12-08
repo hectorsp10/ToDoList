@@ -6,11 +6,16 @@ namespace ToDoList.Domain.ToDos.ValueObjects
 {
     public class ToDoCreationDate
     {
-        public DateTime value { get; }
+        public DateTime Value { get; }
 
         private ToDoCreationDate(DateTime value)
         {
-            this.value = value;
+            this.Value = value;
+        }
+
+        public static ToDoCreationDate SetDate(DateTime date)
+        {
+            return new ToDoCreationDate(date);
         }
 
         public static ToDoCreationDate SetDateNow()

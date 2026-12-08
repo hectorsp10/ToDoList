@@ -45,6 +45,24 @@ namespace ToDoList.Domain.ToDos.Entities
             );
         }
 
+        public static ToDoEntity RestoreEntity(
+            ToDoId id,
+            ToDoTitle toDoTitle,
+            ToDoDescription toDoDescription,
+            ToDoStatus toDoStatus,
+            ToDoCreationDate toDoCreationDate,
+            ToDoDueDate toDoDueDate)
+        {
+            return new ToDoEntity(
+                id,
+                toDoTitle,
+                toDoDescription,
+                toDoStatus,
+                toDoCreationDate,
+                toDoDueDate
+            );
+        }
+
         public void UpdateTitle(string toDoTitle)
         {
             ToDoTitle = ToDoTitle.SetTitle(toDoTitle);
