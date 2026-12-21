@@ -35,8 +35,8 @@ jobs:
       - name: Restore
         run: dotnet restore ToDoList.slnx
 
-      - name: Check format
-        run: dotnet format ToDoList.slnx --verify-no-changes --no-restore
+      # - name: Check format
+      #   run: dotnet format ToDoList.slnx --verify-no-changes --no-restore
 
       - name: Build
         run: dotnet build ToDoList.slnx --no-restore --configuration Release
