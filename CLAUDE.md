@@ -36,6 +36,9 @@ Reglas de dependencia:
 
 ```
 ToDoList/
+├── Dockerfile                   Imagen de la API (multi-stage: sdk → aspnet)
+├── .dockerignore
+├── docker-compose.yml           Servicios sqlserver y api
 ├── src/
 │   ├── ToDoList.Domain/
 │   │   └── ToDos/
@@ -105,7 +108,7 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 ## Infrastructure
 
 - `ToDoRepositoryEntity`: propiedades públicas con tipos primitivos (`Status` guardado como string).
-- `ToDoMapper`: `ToRepositoryEntity` y `ToDomain` (usa `ToDoEntity.Restore` y `DateTime.SpecifyKind(..., Utc)`, porque SQLite no conserva el `Kind`).
+- `ToDoMapper`: `ToRepositoryEntity` y `ToDomain` (usa `ToDoEntity.Restore` y `DateTime.SpecifyKind(..., Utc)`, porque SQL Server (`datetime2`) no guarda el `Kind` y lo devuelve como `Unspecified`).
 - `UpdateAsync` carga la `ToDoRepositoryEntity` existente, copia los cambios y guarda.
 - `AddInfrastructure(IConfiguration)` registra el `DbContext` (connection string `DefaultConnection`) y el repositorio.
 - Migraciones en `Shared/Persistence/Migrations`, con `ToDoList.API` como proyecto de inicio. `dotnet-ef` como herramienta local, nunca global.
@@ -133,8 +136,8 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 | API | `Microsoft.EntityFrameworkCore.Design`, `Scalar.AspNetCore` |
 | Domain.Tests | `FluentAssertions` 7.2.0, `Bogus` |
 | Application.Tests | `FluentAssertions` 7.2.0, `Bogus`, `Moq` |
-| Infrastructure.Tests | `FluentAssertions` 7.2.0, `Bogus` |
-| API.IntegrationTests | `FluentAssertions` 7.2.0, `Microsoft.AspNetCore.Mvc.Testing` |
+| Infrastructure.Tests | `FluentAssertions` 7.2.0, `Bogus`, `Testcontainers.MsSql` |
+| API.IntegrationTests | `FluentAssertions` 7.2.0, `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql` |
 
 Además de estos, solo se permiten los que traen las plantillas de `dotnet new`. Usa la misma versión de EF Core en todos los proyectos.
 
@@ -146,4 +149,4 @@ Además de estos, solo se permiten los que traen las plantillas de `dotnet new`.
 - Arrange / Act / Assert separados por líneas en blanco, sin comentarios.
 - **Object Mothers**: clase `<Tipo>Mother` con un método estático `GenerateCorrectly(...)` con parámetros opcionales nullable; lo que no se pasa se genera con Bogus.
 - `ToDoEntityMother` vive en Domain.Tests y se reutiliza desde Application.Tests e Infrastructure.Tests.
-- Repositorio y tests de integración con **SQL Server en memoria** (`Data Source=:memory:` con la conexión abierta). Nunca el proveedor `InMemory` de EF Core.
+- Repositorio y tests de integración contra **SQL Server real**, levantado con Testcontainers (`Testcontainers.MsSql`). Se aplican las migraciones sobre una base de datos limpia y los tests no comparten datos entre sí. Nunca SQLite ni el proveedor `InMemory` de EF Core.
