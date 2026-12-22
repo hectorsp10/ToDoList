@@ -22,7 +22,8 @@ namespace ToDoList.Domain.Tests.ToDos.Entities
                 ToDoDescription.SetDescription(description ?? faker.Lorem.Paragraph()),
                 ToDoStatus.SetStatus(status ?? faker.PickRandom<ToDoStatusEnum>()),
                 ToDoCreationDate.SetDate(creationDate ?? faker.Date.Past().ToUniversalTime()),
-                ToDoDueDate.SetDate(dueDate ?? faker.Date.Future().ToUniversalTime()));
+                ToDoDueDate.SetDate(dueDate ?? faker.Date.Future().ToUniversalTime()),
+                ToDoDeletedAt.SetDate(dueDate ?? faker.Date.Future().ToUniversalTime()));
         }
     }
 }

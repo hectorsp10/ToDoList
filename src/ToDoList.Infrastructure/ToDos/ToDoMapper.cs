@@ -29,7 +29,8 @@ namespace ToDoList.Infrastructure.ToDos
                 ToDoDescription.SetDescription(repositoryEntity.Description),
                 ToDoStatus.SetStatus((ToDoStatusEnum)repositoryEntity.Status),
                 ToDoCreationDate.SetDate(repositoryEntity.CreationDate),
-                ToDoDueDate.SetDate(repositoryEntity.DueDate)
+                ToDoDueDate.SetDate(repositoryEntity.DueDate),
+                ToDoDeletedAt.SetDate(repositoryEntity.DeletedAt)
             );
         }
     }

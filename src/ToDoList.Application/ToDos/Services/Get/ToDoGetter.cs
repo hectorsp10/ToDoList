@@ -1,4 +1,5 @@
 ﻿using ToDoList.Application.ToDos.DTOs;
+using ToDoList.Domain.ToDos.Entities;
 using ToDoList.Domain.ToDos.Exceptions;
 using ToDoList.Domain.ToDos.Repositories;
 using ToDoList.Domain.ToDos.ValueObjects;
@@ -16,15 +17,23 @@ namespace ToDoList.Application.ToDos.Services.Get
 
         public async Task<ToDoDto> GetAsync(Guid toDoId, CancellationToken cancellationToken)
         {
-            ToDoId toDoIdValueObject = ToDoId.From(toDoId);
-            var toDoEntity = await toDoRepository.GetByIdAsync(toDoIdValueObject, cancellationToken);
+            ToDoEntity toDoEntity = await CheckToDoExists(toDoId, cancellationToken);
+
+            return ToDoDto.FromEntity(toDoEntity);
+        }
+
+        private async Task<ToDoEntity> CheckToDoExists(Guid id, CancellationToken cancellationToken)
+        {
+            ToDoId toDoId = ToDoId.From(id);
+
+            ToDoEntity? toDoEntity = await toDoRepository.GetByIdAsync(toDoId, cancellationToken);
 
             if (toDoEntity == null)
             {
-                throw new ToDoNotFoundException($"ToDo with ID {toDoIdValueObject.Value} not found.");
+                throw new ToDoNotFoundException($"To-Do with ID {toDoId} not found");
             }
 
-            return ToDoDto.FromEntity(toDoEntity);
+            return toDoEntity;
         }
     }
 }
