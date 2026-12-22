@@ -1,7 +1,4 @@
 ﻿using Bogus;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using ToDoList.Application.ToDos.Services.Create;
 
 namespace ToDoList.Application.Tests.ToDos.Services.Create

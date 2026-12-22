@@ -17,7 +17,7 @@ namespace ToDoList.Application.ToDos.Services.Update
 
         public async Task<ToDoDto> UpdateAsync(ToDoUpdateCommand toDoUpdateCommand, CancellationToken cancellationToken)
         {
-            ToDoEntity toUpdateToDoEntity = await CheckToDoExists(toDoUpdateCommand);
+            ToDoEntity toUpdateToDoEntity = await CheckToDoExists(toDoUpdateCommand, cancellationToken);
 
             toUpdateToDoEntity.UpdateTitle(toDoUpdateCommand.Title);
             if (!string.IsNullOrEmpty(toDoUpdateCommand.Description))
@@ -34,11 +34,11 @@ namespace ToDoList.Application.ToDos.Services.Update
             return ToDoDto.FromEntity(toUpdateToDoEntity);
         }
 
-        private async Task<ToDoEntity> CheckToDoExists(ToDoUpdateCommand toDoUpdateCommand)
+        private async Task<ToDoEntity> CheckToDoExists(ToDoUpdateCommand toDoUpdateCommand, CancellationToken cancellationToken)
         {
             ToDoId toDoId = ToDoId.From(toDoUpdateCommand.Id);
 
-            ToDoEntity? toDoEntity = await toDoRepository.GetByIdAsync(toDoId, CancellationToken.None);
+            ToDoEntity? toDoEntity = await toDoRepository.GetByIdAsync(toDoId, cancellationToken);
 
             if (toDoEntity == null)
             {
