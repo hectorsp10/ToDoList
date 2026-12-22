@@ -5,18 +5,18 @@ namespace ToDoList.API.Shared.Middleware
 {
     internal class ExceptionHandlingMiddleware
     {
-        private readonly RequestDelegate next;
+        private readonly RequestDelegate request;
 
-        public ExceptionHandlingMiddleware(RequestDelegate next)
+        public ExceptionHandlingMiddleware(RequestDelegate request)
         {
-            this.next = next;
+            this.request = request;
         }
 
         public async Task InvokeAsync(HttpContext context)
         {
             try
             {
-                await next(context);
+                await request(context);
             }
             catch (InvalidToDoException exception)
             {
@@ -27,11 +27,14 @@ namespace ToDoList.API.Shared.Middleware
 
                 await WriteProblemDetails(context, StatusCodes.Status400BadRequest, "Invalid to-do", exception.Message);                
             }
-            // TODO
-            //catch (ToDoNotFoundException exception)
-            //{
-            //    // 404 + ProblemDetails
-            //}
+            catch (ToDoNotFoundException exception)
+            {
+                if (context.Response.HasStarted)
+                {
+                    throw;
+                }
+                await WriteProblemDetails(context, StatusCodes.Status404NotFound, "To-do not found", exception.Message);
+            }
             catch (Exception exception)
             {
                 if (context.Response.HasStarted)

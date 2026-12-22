@@ -14,13 +14,14 @@ namespace ToDoList.Application.ToDos.Services.Get
             this.toDoRepository = toDoRepository;
         }
 
-        public async Task<ToDoDto> GetAsync(ToDoId toDoId, CancellationToken cancellationToken)
+        public async Task<ToDoDto> GetAsync(Guid toDoId, CancellationToken cancellationToken)
         {
-            var toDoEntity = await toDoRepository.GetByIdAsync(toDoId, cancellationToken);
+            ToDoId toDoIdValueObject = ToDoId.From(toDoId);
+            var toDoEntity = await toDoRepository.GetByIdAsync(toDoIdValueObject, cancellationToken);
 
             if (toDoEntity == null)
             {
-                throw new ToDoNotFoundException($"ToDo with ID {toDoId.Value} not found.");
+                throw new ToDoNotFoundException($"ToDo with ID {toDoIdValueObject.Value} not found.");
             }
 
             return ToDoDto.FromEntity(toDoEntity);

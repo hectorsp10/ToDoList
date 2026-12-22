@@ -2,8 +2,10 @@
 using ToDoList.API.ToDos.Contracts;
 using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Application.ToDos.Services.Create;
+using ToDoList.Application.ToDos.Services.Get;
 using ToDoList.Application.ToDos.Services.Search;
 using ToDoList.Application.ToDos.Services.Update;
+using ToDoList.Domain.ToDos.Exceptions;
 using ToDoList.Domain.ToDos.ValueObjects;
 
 namespace ToDoList.API.ToDos.Controllers
@@ -15,15 +17,18 @@ namespace ToDoList.API.ToDos.Controllers
         private readonly IToDoCreator toDoCreator;
         private readonly IToDoSearcher toDoSearcher;
         private readonly IToDoUpdater toDoUpdater;
+        private readonly IToDoGetter toDoGetter;
 
         public ToDosController(
-            IToDoCreator toDoCreator, 
-            IToDoSearcher toDoSearcher, 
-            IToDoUpdater toDoUpdater)
+            IToDoCreator toDoCreator,
+            IToDoSearcher toDoSearcher,
+            IToDoUpdater toDoUpdater,
+            IToDoGetter toDoGetter)
         {
             this.toDoCreator = toDoCreator;
             this.toDoSearcher = toDoSearcher;
             this.toDoUpdater = toDoUpdater;
+            this.toDoGetter = toDoGetter;
         }
 
         [HttpPost]
@@ -52,6 +57,29 @@ namespace ToDoList.API.ToDos.Controllers
             };
 
             return Created($"/api/to-dos/{dto.Id}", response);
+        }
+
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType<ToDoApiResponse>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ToDoApiResponse>> GetToDo(
+            [FromRoute] Guid id,
+            CancellationToken cancellationToken)
+        {
+            ToDoDto dto = await toDoGetter.GetAsync(id, cancellationToken);
+
+            ToDoApiResponse response = new ToDoApiResponse
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Status = dto.Status,
+                CreationDate = dto.CreationDate,
+                DueDate = dto.DueDate
+            };
+
+            return Ok(response);
         }
 
         [HttpGet]

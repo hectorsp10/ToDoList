@@ -9,6 +9,6 @@ namespace ToDoList.Application.ToDos.Services.Get
 {
     public interface IToDoGetter
     {
-        Task<ToDoDto> GetAsync(ToDoId toDoId, CancellationToken cancellationToken);
+        Task<ToDoDto> GetAsync(Guid toDoId, CancellationToken cancellationToken);
     }
 }
