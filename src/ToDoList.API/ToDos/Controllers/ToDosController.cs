@@ -148,8 +148,8 @@ namespace ToDoList.API.ToDos.Controllers
             return Ok(response);
         }
 
-        [HttpGet("{id:guid}")]
-        [ProducesResponseType<ToDoApiResponse>(StatusCodes.Status200OK)]
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType<ToDoId>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ToDoId>> SoftDeleteToDo(
