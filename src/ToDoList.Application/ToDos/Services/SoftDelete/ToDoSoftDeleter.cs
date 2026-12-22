@@ -22,7 +22,7 @@ namespace ToDoList.Application.ToDos.Services.SoftDelete
         {
             ToDoEntity toDoEntity = await CheckToDoExists(toDoId, cancellationToken);
 
-            toDoEntity.SoftDelete();
+            await toDoRepository.SoftDeleteAsync(toDoEntity.ToDoId, cancellationToken);
 
             return toDoEntity.ToDoId;
         }
