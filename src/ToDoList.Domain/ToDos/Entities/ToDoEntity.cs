@@ -13,6 +13,7 @@ namespace ToDoList.Domain.ToDos.Entities
         public ToDoStatus ToDoStatus { get; private set; }
         public ToDoCreationDate ToDoCreationDate { get; private set; }
         public ToDoDueDate ToDoDueDate { get; private set; }
+        public ToDoDeletedAt ToDoDeletedAt { get; private set; }
 
         public ToDoEntity(
             ToDoId toDoId, 
@@ -20,7 +21,8 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoDescription toDoDescription, 
             ToDoStatus toDoStatus, 
             ToDoCreationDate toDoCreationDate, 
-            ToDoDueDate toDoDueDate)
+            ToDoDueDate toDoDueDate,
+            ToDoDeletedAt toDoDeletedAt)
         {
             ToDoId = toDoId;
             ToDoTitle = toDoTitle;
@@ -28,6 +30,7 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoStatus = toDoStatus;
             ToDoCreationDate = toDoCreationDate;
             ToDoDueDate = toDoDueDate;
+            ToDoDeletedAt = toDoDeletedAt;
         }
 
         public static ToDoEntity Create(
@@ -41,7 +44,8 @@ namespace ToDoList.Domain.ToDos.Entities
                 ToDoDescription.SetDescription(toDoDescription),
                 ToDoStatus.SetStatus(ToDoStatusEnum.NotStarted),
                 ToDoCreationDate.SetDateNow(),
-                ToDoDueDate.SetDate(toDoDueDate)
+                ToDoDueDate.SetDate(toDoDueDate),
+                ToDoDeletedAt.SetDate(null)
             );
         }
 
@@ -51,7 +55,8 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoDescription toDoDescription,
             ToDoStatus toDoStatus,
             ToDoCreationDate toDoCreationDate,
-            ToDoDueDate toDoDueDate)
+            ToDoDueDate toDoDueDate,
+            ToDoDeletedAt toDoDeletedAt)
         {
             return new ToDoEntity(
                 id,
@@ -59,7 +64,8 @@ namespace ToDoList.Domain.ToDos.Entities
                 toDoDescription,
                 toDoStatus,
                 toDoCreationDate,
-                toDoDueDate
+                toDoDueDate,
+                toDoDeletedAt
             );
         }
 
@@ -81,6 +87,11 @@ namespace ToDoList.Domain.ToDos.Entities
         public void UpdateDueDate(DateTime toDoDueDate)
         {
             ToDoDueDate = ToDoDueDate.SetDate(toDoDueDate);
+        }
+
+        public void SoftDelete()
+        {
+            ToDoDeletedAt = ToDoDeletedAt.SetNow();
         }
     }
 }
