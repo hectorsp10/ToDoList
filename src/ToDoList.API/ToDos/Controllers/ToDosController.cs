@@ -4,6 +4,7 @@ using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Application.ToDos.Services.Create;
 using ToDoList.Application.ToDos.Services.Get;
 using ToDoList.Application.ToDos.Services.Search;
+using ToDoList.Application.ToDos.Services.SoftDelete;
 using ToDoList.Application.ToDos.Services.Update;
 using ToDoList.Domain.ToDos.Exceptions;
 using ToDoList.Domain.ToDos.ValueObjects;
@@ -18,17 +19,20 @@ namespace ToDoList.API.ToDos.Controllers
         private readonly IToDoSearcher toDoSearcher;
         private readonly IToDoUpdater toDoUpdater;
         private readonly IToDoGetter toDoGetter;
+        private readonly IToDoSoftDeleter toDoSoftDeleter;
 
         public ToDosController(
             IToDoCreator toDoCreator,
             IToDoSearcher toDoSearcher,
             IToDoUpdater toDoUpdater,
-            IToDoGetter toDoGetter)
+            IToDoGetter toDoGetter,
+            IToDoSoftDeleter toDoSoftDeleter)
         {
             this.toDoCreator = toDoCreator;
             this.toDoSearcher = toDoSearcher;
             this.toDoUpdater = toDoUpdater;
             this.toDoGetter = toDoGetter;
+            this.toDoSoftDeleter = toDoSoftDeleter;
         }
 
         [HttpPost]
@@ -142,6 +146,19 @@ namespace ToDoList.API.ToDos.Controllers
             };
 
             return Ok(response);
+        }
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType<ToDoId>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ToDoId>> SoftDeleteToDo(
+            [FromRoute] Guid id,
+            CancellationToken cancellationToken)
+        {
+            ToDoId toDoId = await toDoSoftDeleter.SoftDeleteAsync(id, cancellationToken);
+
+            return Ok(toDoId);
         }
     }
 }

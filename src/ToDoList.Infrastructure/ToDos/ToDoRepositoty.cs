@@ -74,11 +74,13 @@ namespace ToDoList.Infrastructure.ToDos
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task DeleteAsync(ToDoId toDoId, CancellationToken cancellationToken)
+        public async Task SoftDeleteAsync(ToDoId toDoId, CancellationToken cancellationToken)
         {
             await dbContext.ToDos
                 .Where(t => t.Id == toDoId.Value)
-                .ExecuteDeleteAsync(cancellationToken);
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.DeletedAt, DateTime.UtcNow), cancellationToken);
+
+
         }
     }
 }

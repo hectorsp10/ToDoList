@@ -13,6 +13,6 @@ namespace ToDoList.Domain.ToDos.Repositories
         Task<List<ToDoEntity>> SearchAsync(ToDoSearchCriteria searchCriteria, CancellationToken cancellationToken);
         Task CreateAsync(ToDoEntity toDoEntity, CancellationToken cancellationToken);
         Task UpdateAsync(ToDoEntity toDoEntity, CancellationToken cancellationToken);
-        Task DeleteAsync(ToDoId toDoId, CancellationToken cancellationToken);
+        Task SoftDeleteAsync(ToDoId toDoId, CancellationToken cancellationToken);
     }
 }

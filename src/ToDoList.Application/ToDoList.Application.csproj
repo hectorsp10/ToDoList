@@ -18,8 +18,4 @@
     <InternalsVisibleTo Include="ToDoList.Application.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="ToDos\Services\Delete\" />
-  </ItemGroup>
-
 </Project>

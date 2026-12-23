@@ -2,6 +2,7 @@
 using ToDoList.Application.ToDos.Services.Create;
 using ToDoList.Application.ToDos.Services.Get;
 using ToDoList.Application.ToDos.Services.Search;
+using ToDoList.Application.ToDos.Services.SoftDelete;
 using ToDoList.Application.ToDos.Services.Update;
 
 namespace ToDoList.Application
@@ -15,6 +16,7 @@ namespace ToDoList.Application
             services.AddScoped<IToDoSearcher, ToDoSearcher>();
             services.AddScoped<IToDoUpdater, ToDoUpdater>();
             services.AddScoped<IToDoGetter, ToDoGetter>();
+            services.AddScoped<IToDoSoftDeleter, ToDoSoftDeleter>();
 
             return services;
         }
