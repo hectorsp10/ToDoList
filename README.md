@@ -1,6 +1,6 @@
 # ToDoList
 
-API REST de práctica en .NET con arquitectura hexagonal.
+API REST en .NET con arquitectura hexagonal. Proyecto dockerizado y con pipeline de CI
 
 ## Requisitos
 
