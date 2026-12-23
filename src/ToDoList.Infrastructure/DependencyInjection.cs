@@ -16,6 +16,12 @@ namespace ToDoList.Infrastructure
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
+            services.AddHttpClient<OllamaClient>(client =>
+            {
+                client.BaseAddress = new Uri(configuration["Ollama:BaseUrl"]!);
+                client.Timeout = TimeSpan.FromMinutes(3);
+            });
+
             services.AddScoped<IToDoRepository, ToDoRepository>();
 
             return services;
