@@ -24,11 +24,23 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ToDoList;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Ollama__BaseUrl: "http://ollama:11434"
+      Ollama__Model: "qwen3:4b"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       sqlserver:
         condition: service_healthy
 
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama:0.40.25
+    container_name: ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
 volumes:
   sqlserver-data:
+  ollama-data:
