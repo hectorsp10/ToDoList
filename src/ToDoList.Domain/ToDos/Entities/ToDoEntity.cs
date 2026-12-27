@@ -14,6 +14,8 @@ namespace ToDoList.Domain.ToDos.Entities
         public ToDoCreationDate ToDoCreationDate { get; private set; }
         public ToDoDueDate ToDoDueDate { get; private set; }
         public ToDoDeletedAt ToDoDeletedAt { get; private set; }
+        public ToDoParentId ToDoParentId { get; private set; }
+
 
         public ToDoEntity(
             ToDoId toDoId, 
@@ -22,7 +24,8 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoStatus toDoStatus, 
             ToDoCreationDate toDoCreationDate, 
             ToDoDueDate toDoDueDate,
-            ToDoDeletedAt toDoDeletedAt)
+            ToDoDeletedAt toDoDeletedAt,
+            ToDoParentId toDoParentId)
         {
             ToDoId = toDoId;
             ToDoTitle = toDoTitle;
@@ -31,6 +34,7 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoCreationDate = toDoCreationDate;
             ToDoDueDate = toDoDueDate;
             ToDoDeletedAt = toDoDeletedAt;
+            ToDoParentId = toDoParentId;
         }
 
         public static ToDoEntity Create(
@@ -45,7 +49,8 @@ namespace ToDoList.Domain.ToDos.Entities
                 ToDoStatus.SetStatus(ToDoStatusEnum.NotStarted),
                 ToDoCreationDate.SetDateNow(),
                 ToDoDueDate.SetDate(toDoDueDate),
-                ToDoDeletedAt.SetDate(null)
+                ToDoDeletedAt.SetDate(null),
+                ToDoParentId.SetGuid(null)
             );
         }
 
@@ -56,7 +61,8 @@ namespace ToDoList.Domain.ToDos.Entities
             ToDoStatus toDoStatus,
             ToDoCreationDate toDoCreationDate,
             ToDoDueDate toDoDueDate,
-            ToDoDeletedAt toDoDeletedAt)
+            ToDoDeletedAt toDoDeletedAt,
+            ToDoParentId toDoParentId)
         {
             return new ToDoEntity(
                 id,
@@ -65,7 +71,8 @@ namespace ToDoList.Domain.ToDos.Entities
                 toDoStatus,
                 toDoCreationDate,
                 toDoDueDate,
-                toDoDeletedAt
+                toDoDeletedAt,
+                toDoParentId
             );
         }
 

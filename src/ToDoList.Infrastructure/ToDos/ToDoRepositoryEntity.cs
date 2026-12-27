@@ -13,5 +13,6 @@ namespace ToDoList.Infrastructure.ToDos
         public DateTime CreationDate { get; set; }
         public DateTime? DueDate { get; set; }
         public DateTime? DeletedAt { get; set; }
+        public Guid? ToDoParentId { get; set; } 
     }
 }

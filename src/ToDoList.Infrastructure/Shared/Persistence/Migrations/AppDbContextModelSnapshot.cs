@@ -49,9 +49,22 @@ namespace ToDoList.Infrastructure.Shared.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<Guid?>("ToDoParentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("ToDoParentId");
+
                     b.ToTable("ToDos", (string)null);
+                });
+
+            modelBuilder.Entity("ToDoList.Infrastructure.ToDos.ToDoRepositoryEntity", b =>
+                {
+                    b.HasOne("ToDoList.Infrastructure.ToDos.ToDoRepositoryEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ToDoParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 #pragma warning restore 612, 618
         }
