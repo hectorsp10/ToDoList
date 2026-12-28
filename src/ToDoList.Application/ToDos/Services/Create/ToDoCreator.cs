@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using ToDoList.Application.ToDos.DTOs;
+﻿using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Domain.ToDos.Entities;
 using ToDoList.Domain.ToDos.Repositories;
-using ToDoList.Domain.ToDos.ValueObjects;
 
 namespace ToDoList.Application.ToDos.Services.Create
 {

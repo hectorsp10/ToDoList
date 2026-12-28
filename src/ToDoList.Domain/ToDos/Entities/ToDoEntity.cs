@@ -54,6 +54,24 @@ namespace ToDoList.Domain.ToDos.Entities
             );
         }
 
+        public static ToDoEntity CreateWithParent(
+            string toDoTitle,
+            string? toDoDescription,
+            DateTime? toDoDueDate,
+            Guid toDoParentId)
+        {
+            return new ToDoEntity(
+                ToDoId.New(),
+                ToDoTitle.SetTitle(toDoTitle),
+                ToDoDescription.SetDescription(toDoDescription),
+                ToDoStatus.SetStatus(ToDoStatusEnum.NotStarted),
+                ToDoCreationDate.SetDateNow(),
+                ToDoDueDate.SetDate(toDoDueDate),
+                ToDoDeletedAt.SetDate(null),
+                ToDoParentId.SetGuid(toDoParentId)
+            );
+        }
+
         public static ToDoEntity RestoreEntity(
             ToDoId id,
             ToDoTitle toDoTitle,
