@@ -15,6 +15,7 @@ namespace ToDoList.Domain.Tests.ToDos.Entities
             ToDoStatusEnum? status = null,
             DateTime? creationDate = null,
             DateTime? dueDate = null,
+            DateTime? deletedAt = null,
             Guid? toDoParentId = null)
         {
             return ToDoEntity.RestoreEntity(
@@ -24,7 +25,7 @@ namespace ToDoList.Domain.Tests.ToDos.Entities
                 ToDoStatus.SetStatus(status ?? faker.PickRandom<ToDoStatusEnum>()),
                 ToDoCreationDate.SetDate(creationDate ?? faker.Date.Past().ToUniversalTime()),
                 ToDoDueDate.SetDate(dueDate ?? faker.Date.Future().ToUniversalTime()),
-                ToDoDeletedAt.SetDate(dueDate ?? faker.Date.Future().ToUniversalTime()),
+                ToDoDeletedAt.SetDate(deletedAt ?? null),
                 ToDoParentId.SetGuid(toDoParentId ?? null)
                 );
         }
