@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using ToDoList.Application.ToDos.Services.Create;
 using ToDoList.Application.ToDos.Services.Get;
+using ToDoList.Application.ToDos.Services.ProposeSubToDos;
 using ToDoList.Application.ToDos.Services.Search;
 using ToDoList.Application.ToDos.Services.SoftDelete;
 using ToDoList.Application.ToDos.Services.Update;
@@ -17,6 +18,7 @@ namespace ToDoList.Application
             services.AddScoped<IToDoUpdater, ToDoUpdater>();
             services.AddScoped<IToDoGetter, ToDoGetter>();
             services.AddScoped<IToDoSoftDeleter, ToDoSoftDeleter>();
+            services.AddScoped<ISubToDoProposer, SubToDoProposer>();
 
             return services;
         }

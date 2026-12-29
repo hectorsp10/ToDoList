@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ToDoList.Infrastructure.Shared
 {
@@ -14,7 +16,7 @@ namespace ToDoList.Infrastructure.Shared
             _configuration = configuration;
         }
 
-        public async Task<string> GenerateResponse(string promptText, CancellationToken cancellationToken)
+        public async Task<string> GenerateResponse(string promptText, CancellationToken cancellationToken, JsonElement? format = null)
         {
             ChatMessage prompt = new ChatMessage() { role = "user", Content = promptText };
 
@@ -22,7 +24,8 @@ namespace ToDoList.Infrastructure.Shared
             {
                 Model = _configuration["Ollama:Model"]!,
                 Stream = false,
-                Messages = new List<ChatMessage>() { prompt }
+                Messages = new List<ChatMessage>() { prompt },
+                Format = format
             };
 
             using HttpResponseMessage response =
@@ -47,6 +50,9 @@ namespace ToDoList.Infrastructure.Shared
             public required string Model { get; init; }
             public required bool Stream { get; init; }
             public required IReadOnlyList<ChatMessage> Messages { get; init; }
+
+            [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            public JsonElement? Format { get; init; }
         }
 
         private sealed record ChatMessage

@@ -3,6 +3,7 @@ using ToDoList.API.ToDos.Contracts;
 using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Application.ToDos.Services.Create;
 using ToDoList.Application.ToDos.Services.Get;
+using ToDoList.Application.ToDos.Services.ProposeSubToDos;
 using ToDoList.Application.ToDos.Services.Search;
 using ToDoList.Application.ToDos.Services.SoftDelete;
 using ToDoList.Application.ToDos.Services.Update;
@@ -20,19 +21,22 @@ namespace ToDoList.API.ToDos.Controllers
         private readonly IToDoUpdater toDoUpdater;
         private readonly IToDoGetter toDoGetter;
         private readonly IToDoSoftDeleter toDoSoftDeleter;
+        private readonly ISubToDoProposer subToDoProposer;
 
         public ToDosController(
             IToDoCreator toDoCreator,
             IToDoSearcher toDoSearcher,
             IToDoUpdater toDoUpdater,
             IToDoGetter toDoGetter,
-            IToDoSoftDeleter toDoSoftDeleter)
+            IToDoSoftDeleter toDoSoftDeleter,
+            ISubToDoProposer subToDoProposer)
         {
             this.toDoCreator = toDoCreator;
             this.toDoSearcher = toDoSearcher;
             this.toDoUpdater = toDoUpdater;
             this.toDoGetter = toDoGetter;
             this.toDoSoftDeleter = toDoSoftDeleter;
+            this.subToDoProposer = subToDoProposer;
         }
 
         [HttpPost]
@@ -159,6 +163,28 @@ namespace ToDoList.API.ToDos.Controllers
             ToDoId toDoId = await toDoSoftDeleter.SoftDeleteAsync(id, cancellationToken);
 
             return Ok(toDoId);
+        }
+
+
+        [HttpPost("{id:guid}/sub-to-dos/proposals")]
+        [ProducesResponseType<List<SubToDoProposalResponse>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+        public async Task<ActionResult<ToDoApiResponse>> ProposeSubToDos(
+            [FromRoute] Guid id,
+            CancellationToken cancellationToken)
+        {
+            List<SubToDoProposalDto> subToDoDtos = await subToDoProposer.SubToDoProposeAsync(id, cancellationToken);
+
+            List<SubToDoProposalResponse> response = subToDoDtos.Select(dto => new SubToDoProposalResponse
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                ParentId = dto.ParentId
+            }).ToList();
+
+            return Ok(response);
         }
     }
 }

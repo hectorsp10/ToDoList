@@ -22,7 +22,6 @@ namespace ToDoList.Application.ToDos.Services.CreateSubToDo
         public async Task<ToDoDto> SubToDoCreateAsync(SubToDoCreateCommand subToDoCreateCommand, CancellationToken cancellationToken)
         {
             ToDoEntity toDoParentEntity = await EnsureParentExists(subToDoCreateCommand.ToDoParentId, cancellationToken);
-            await EnsureParentIsNotDeleted(toDoParentEntity);
 
 
             ToDoEntity toDoEntity = ToDoEntity.CreateWithParent(
@@ -48,14 +47,6 @@ namespace ToDoList.Application.ToDos.Services.CreateSubToDo
                 throw new ToDoNotFoundException($"To-Do parent with ID {parentId} not found");
             }
             return toDoParentEntity;
-        }
-
-        private async Task EnsureParentIsNotDeleted(ToDoEntity toDoParentEntity)
-        {
-            if (toDoParentEntity.ToDoDeletedAt != null)
-            {
-                throw new ToDoDeletedException($"To-Do parent with ID {toDoParentEntity.ToDoId} is deleted");
-            }
         }
     }
 }
