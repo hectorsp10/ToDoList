@@ -171,7 +171,7 @@ namespace ToDoList.API.ToDos.Controllers
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
-        public async Task<ActionResult<ToDoApiResponse>> ProposeSubToDos(
+        public async Task<ActionResult<List<SubToDoProposalResponse>>> ProposeSubToDos(
             [FromRoute] Guid id,
             CancellationToken cancellationToken)
         {
