@@ -84,7 +84,8 @@ namespace ToDoList.API.ToDos.Controllers
                 Description = dto.Description,
                 Status = dto.Status,
                 CreationDate = dto.CreationDate,
-                DueDate = dto.DueDate
+                DueDate = dto.DueDate,
+                ToDoParentId = dto.ToDoParentId
             };
 
             return Ok(response);
@@ -114,7 +115,8 @@ namespace ToDoList.API.ToDos.Controllers
                 Description = dto.Description,
                 Status = dto.Status,
                 CreationDate = dto.CreationDate,
-                DueDate = dto.DueDate
+                DueDate = dto.DueDate,
+                ToDoParentId = dto.ToDoParentId
             }).ToList();
 
             return Ok(responses);
@@ -146,7 +148,8 @@ namespace ToDoList.API.ToDos.Controllers
                 Description = dto.Description,
                 Status = dto.Status,
                 CreationDate = dto.CreationDate,
-                DueDate = dto.DueDate
+                DueDate = dto.DueDate,
+                ToDoParentId = dto.ToDoParentId
             };
 
             return Ok(response);
