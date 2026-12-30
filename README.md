@@ -6,6 +6,7 @@ API REST en .NET con arquitectura hexagonal. Proyecto dockerizado y con pipeline
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker](https://www.docker.com/products/docker-desktop/)
+- [Node.js](https://nodejs.org/) 22.12 o superior, para el frontend
 
 ## Puesta en marcha en local
 
@@ -40,6 +41,28 @@ Los secretos no están en el repositorio, así que en cada equipo hay que config
    ```powershell
    dotnet run --project src/ToDoList.API
    ```
+
+## Frontend
+
+Arranca la API con el perfil `https`:
+
+```powershell
+dotnet run --project src/ToDoList.API --launch-profile https
+```
+
+En otra terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Se abre en http://localhost:5173. Para usar otra dirección de la API (por ejemplo, la de Docker), define `API_URL` antes de `npm run dev`:
+
+```powershell
+$env:API_URL = "http://127.0.0.1:8080"
+```
 
 ## Tests
 
