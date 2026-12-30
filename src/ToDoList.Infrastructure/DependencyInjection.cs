@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ToDoList.Application.ToDos.Services.ProposeSubToDos;
 using ToDoList.Domain.ToDos.Repositories;
 using ToDoList.Infrastructure.Shared;
 using ToDoList.Infrastructure.ToDos;
@@ -23,6 +24,7 @@ namespace ToDoList.Infrastructure
             });
 
             services.AddScoped<IToDoRepository, ToDoRepository>();
+            services.AddScoped<ISubToDoAIDataGenerator, OllamaSubToDoDataGenerator>();
 
             return services;
         }

@@ -20,4 +20,8 @@
     <Folder Include="Shared\Persistence\Migrations\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="ToDos\OllamaSubToDoDataGenerator.cs" />
+  </ItemGroup>
+
 </Project>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ToDoList.Application.ToDos.Exceptions;
 using ToDoList.Domain.ToDos.Exceptions;
 
 namespace ToDoList.API.Shared.Middleware
@@ -34,6 +35,14 @@ namespace ToDoList.API.Shared.Middleware
                     throw;
                 }
                 await WriteProblemDetails(context, StatusCodes.Status404NotFound, "To-do not found", exception.Message);
+            }
+            catch (SubToDoProposalGenerationException exception)
+            {
+                if (context.Response.HasStarted)
+                {
+                    throw;
+                }
+                await WriteProblemDetails(context, StatusCodes.Status503ServiceUnavailable, "An error occurred while generating sub to-do proposals", exception.Message);
             }
             catch (Exception exception)
             {

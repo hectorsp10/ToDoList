@@ -17,7 +17,8 @@ namespace ToDoList.Infrastructure.ToDos
                 Description = entity.ToDoDescription.Value,
                 Status = (int)entity.ToDoStatus.Value,
                 CreationDate = entity.ToDoCreationDate.Value,
-                DueDate = entity.ToDoDueDate.Value
+                DueDate = entity.ToDoDueDate.Value,
+                ToDoParentId = entity.ToDoParentId.Value
             };
         }
 
@@ -30,7 +31,8 @@ namespace ToDoList.Infrastructure.ToDos
                 ToDoStatus.SetStatus((ToDoStatusEnum)repositoryEntity.Status),
                 ToDoCreationDate.SetDate(repositoryEntity.CreationDate),
                 ToDoDueDate.SetDate(repositoryEntity.DueDate),
-                ToDoDeletedAt.SetDate(repositoryEntity.DeletedAt)
+                ToDoDeletedAt.SetDate(repositoryEntity.DeletedAt),
+                ToDoParentId.SetGuid(repositoryEntity.ToDoParentId)
             );
         }
     }
