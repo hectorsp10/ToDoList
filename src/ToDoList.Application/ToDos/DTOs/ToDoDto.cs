@@ -9,7 +9,8 @@ public sealed record ToDoDto(
     string? Description,
     ToDoStatusEnum Status,
     DateTime CreationDate,
-    DateTime? DueDate)
+    DateTime? DueDate,
+    Guid? ToDoParentId)
 {
     public static ToDoDto FromEntity(ToDoEntity entity) => new(
         entity.ToDoId.Value,
@@ -17,5 +18,6 @@ public sealed record ToDoDto(
         entity.ToDoDescription.Value,
         entity.ToDoStatus.Value,
         entity.ToDoCreationDate.Value,
-        entity.ToDoDueDate?.Value);
+        entity.ToDoDueDate?.Value,
+        entity.ToDoParentId?.Value);
 }

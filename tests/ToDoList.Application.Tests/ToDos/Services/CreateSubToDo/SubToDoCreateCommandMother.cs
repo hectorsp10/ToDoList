@@ -10,13 +10,11 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
         public static SubToDoCreateCommand GenerateCorrectly(
             string? title = null,
             string? description = null,
-            DateTime? dueDate = null,
             Guid? toDoParentId = null)
         {
             return new SubToDoCreateCommand(
                 title ?? faker.Lorem.Sentence(3).TrimEnd('.'),
                 description ?? faker.Lorem.Paragraph(),
-                dueDate ?? faker.Date.Future().ToUniversalTime(),
                 toDoParentId ?? Guid.NewGuid());
         }
     }

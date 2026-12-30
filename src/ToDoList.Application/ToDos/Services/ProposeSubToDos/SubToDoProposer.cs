@@ -31,7 +31,7 @@ namespace ToDoList.Application.ToDos.Services.ProposeSubToDos
                 throw new ToDoNotFoundException($"To-Do with ID {toDoId} not found");
             }
 
-            //toDo.EnsureCanBeSplit();
+            toDo.EnsureCanBeSplit();
 
             List<SubToDoAIDataDTO> subToDosData = await subToDoAIDataGenerator.GenerateAsync(
                 toDo.ToDoTitle.Value, toDo.ToDoDescription.Value, cancellationToken);

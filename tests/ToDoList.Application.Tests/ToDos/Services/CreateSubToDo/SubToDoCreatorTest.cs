@@ -23,11 +23,12 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
         }
 
         [Fact]
-        public async Task WhenParentExists_ShouldSaveSubToDoWithParentId()
+        public async Task WhenParentCanBeSplit_ShouldSaveSubToDoWithParentId()
         {
             SubToDoCreateCommand command = SubToDoCreateCommandMother.GenerateCorrectly();
             CancellationTokenSource cancellationTokenSource = new();
-            SetupExistingParent(command.ToDoParentId);
+            SetupExistingParent(ToDoEntityMother.GenerateCorrectly(
+                id: command.ToDoParentId, status: ToDoStatusEnum.InProgress));
 
             ToDoDto createdSubToDoDto = await subToDoCreator.SubToDoCreateAsync(command, cancellationTokenSource.Token);
 
@@ -41,10 +42,11 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
         }
 
         [Fact]
-        public async Task WhenParentExists_ShouldReturnDtoWithCommandData()
+        public async Task WhenParentCanBeSplit_ShouldReturnDtoWithCommandData()
         {
             SubToDoCreateCommand command = SubToDoCreateCommandMother.GenerateCorrectly();
-            SetupExistingParent(command.ToDoParentId);
+            SetupExistingParent(ToDoEntityMother.GenerateCorrectly(
+                id: command.ToDoParentId, status: ToDoStatusEnum.InProgress));
 
             ToDoDto createdSubToDoDto = await subToDoCreator.SubToDoCreateAsync(command, CancellationToken.None);
 
@@ -53,7 +55,6 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
                 createdSubToDoDto.Id.Should().NotBeEmpty().And.NotBe(command.ToDoParentId);
                 createdSubToDoDto.Title.Should().Be(command.Title);
                 createdSubToDoDto.Description.Should().Be(command.Description);
-                createdSubToDoDto.DueDate.Should().Be(command.DueDate);
                 createdSubToDoDto.Status.Should().Be(ToDoStatusEnum.NotStarted);
                 createdSubToDoDto.CreationDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(10));
             }
@@ -94,7 +95,8 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
         public async Task WhenTitleIsInvalid_ShouldThrowInvalidToDoException_AndNotCallCreateAsync()
         {
             SubToDoCreateCommand command = SubToDoCreateCommandMother.GenerateCorrectly(title: "   ");
-            SetupExistingParent(command.ToDoParentId);
+            SetupExistingParent(ToDoEntityMother.GenerateCorrectly(
+                id: command.ToDoParentId, status: ToDoStatusEnum.InProgress));
 
             Func<Task> act = () => subToDoCreator.SubToDoCreateAsync(command, CancellationToken.None);
 
@@ -103,13 +105,65 @@ namespace ToDoList.Application.Tests.ToDos.Services.CreateSubToDo
             VerifyCreateAsyncIsNotCalled();
         }
 
-        private void SetupExistingParent(Guid toDoParentId)
+        [Theory]
+        [InlineData(ToDoStatusEnum.Finished)]
+        [InlineData(ToDoStatusEnum.Cancelled)]
+        public async Task WhenParentStatusDoesNotAllowSplitting_ShouldThrowToDoCanNotBeSplitException_AndNotCallCreateAsync(
+            ToDoStatusEnum status)
+        {
+            ToDoEntity parent = ToDoEntityMother.GenerateCorrectly(status: status);
+
+            await AssertParentCanNotBeSplit(parent, $"*{parent.ToDoId.Value}*{status}*");
+        }
+
+        [Fact]
+        public async Task WhenParentDueDateHasPassed_ShouldThrowToDoCanNotBeSplitException_AndNotCallCreateAsync()
+        {
+            ToDoEntity parent = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, dueDate: DateTime.UtcNow.AddDays(-1));
+
+            await AssertParentCanNotBeSplit(parent, $"*{parent.ToDoId.Value}*due date has passed*");
+        }
+
+        [Fact]
+        public async Task WhenParentIsDeleted_ShouldThrowToDoCanNotBeSplitException_AndNotCallCreateAsync()
+        {
+            ToDoEntity parent = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, deletedAt: DateTime.UtcNow.AddDays(-1));
+
+            await AssertParentCanNotBeSplit(parent, $"*{parent.ToDoId.Value}*has been deleted*");
+        }
+
+        [Fact]
+        public async Task WhenParentIsASubToDo_ShouldThrowToDoCanNotBeSplitException_AndNotCallCreateAsync()
+        {
+            ToDoEntity parent = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, toDoParentId: Guid.NewGuid());
+
+            await AssertParentCanNotBeSplit(parent, $"*{parent.ToDoId.Value}*is a child ToDo*");
+        }
+
+        private async Task AssertParentCanNotBeSplit(ToDoEntity parent, string expectedMessage)
+        {
+            SubToDoCreateCommand command = SubToDoCreateCommandMother.GenerateCorrectly(
+                toDoParentId: parent.ToDoId.Value);
+            SetupExistingParent(parent);
+
+            Func<Task> act = () => subToDoCreator.SubToDoCreateAsync(command, CancellationToken.None);
+
+            await act.Should().ThrowAsync<ToDoCanNotBeSplitException>()
+                .WithMessage(expectedMessage);
+
+            VerifyCreateAsyncIsNotCalled();
+        }
+
+        private void SetupExistingParent(ToDoEntity parent)
         {
             toDoRepository
                 .Setup(repository => repository.GetByIdAsync(
-                    It.Is<ToDoId>(toDoId => toDoId.Value == toDoParentId),
+                    It.Is<ToDoId>(toDoId => toDoId.Value == parent.ToDoId.Value),
                     It.IsAny<CancellationToken>()))
-                .ReturnsAsync(ToDoEntityMother.GenerateCorrectly(id: toDoParentId));
+                .ReturnsAsync(parent);
         }
 
         private void VerifyCreateAsyncIsNotCalled()

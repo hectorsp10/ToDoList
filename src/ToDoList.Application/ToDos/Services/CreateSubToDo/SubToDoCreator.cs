@@ -22,12 +22,13 @@ namespace ToDoList.Application.ToDos.Services.CreateSubToDo
         public async Task<ToDoDto> SubToDoCreateAsync(SubToDoCreateCommand subToDoCreateCommand, CancellationToken cancellationToken)
         {
             ToDoEntity toDoParentEntity = await EnsureParentExists(subToDoCreateCommand.ToDoParentId, cancellationToken);
+            toDoParentEntity.EnsureCanBeSplit();
 
 
             ToDoEntity toDoEntity = ToDoEntity.CreateWithParent(
                 subToDoCreateCommand.Title,
                 subToDoCreateCommand.Description,
-                subToDoCreateCommand.DueDate,
+                toDoParentEntity.ToDoDueDate != null ? toDoParentEntity.ToDoDueDate.Value : null,
                 subToDoCreateCommand.ToDoParentId
             );
 

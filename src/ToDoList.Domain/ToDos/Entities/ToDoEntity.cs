@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using ToDoList.Domain.ToDos.Exceptions;
 using ToDoList.Domain.ToDos.ValueObjects;
 
 namespace ToDoList.Domain.ToDos.Entities
@@ -117,6 +118,26 @@ namespace ToDoList.Domain.ToDos.Entities
         public void SoftDelete()
         {
             ToDoDeletedAt = ToDoDeletedAt.SetNow();
+        }
+
+        public void EnsureCanBeSplit()
+        {
+            if (ToDoStatus.Value == ToDoStatusEnum.Cancelled || ToDoStatus.Value == ToDoStatusEnum.Finished)
+            {
+                throw new ToDoCanNotBeSplitException($"To-Do with ID {ToDoId.Value} can not be split because it is {ToDoStatus.Value}");
+            }
+            if (ToDoDueDate.Value != null && ToDoDueDate.Value < DateTime.UtcNow)
+            {
+                throw new ToDoCanNotBeSplitException($"To-Do with ID {ToDoId.Value} can not be split because its due date has passed");
+            }
+            if (ToDoDeletedAt.Value != null)
+            {
+                throw new ToDoCanNotBeSplitException($"To-Do with ID {ToDoId.Value} can not be split because it has been deleted");
+            }
+            if (ToDoParentId.Value != null)
+            {
+                throw new ToDoCanNotBeSplitException($"To-Do with ID {ToDoId.Value} can not be split because it is a child ToDo");
+            }
         }
     }
 }
