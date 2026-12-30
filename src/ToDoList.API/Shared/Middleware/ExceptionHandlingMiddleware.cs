@@ -36,6 +36,14 @@ namespace ToDoList.API.Shared.Middleware
                 }
                 await WriteProblemDetails(context, StatusCodes.Status404NotFound, "To-do not found", exception.Message);
             }
+            catch (ToDoCanNotBeSplitException exception)
+            {
+                if (context.Response.HasStarted)
+                {
+                    throw;
+                }
+                await WriteProblemDetails(context, StatusCodes.Status409Conflict, "To-do can not be split", exception.Message);
+            }
             catch (SubToDoProposalGenerationException exception)
             {
                 if (context.Response.HasStarted)

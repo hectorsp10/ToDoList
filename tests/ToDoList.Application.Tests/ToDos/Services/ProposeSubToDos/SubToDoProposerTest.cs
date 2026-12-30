@@ -26,9 +26,9 @@ namespace ToDoList.Application.Tests.ToDos.Services.ProposeSubToDos
         }
 
         [Fact]
-        public async Task WhenToDoExists_ShouldReturnGeneratedProposalsWithParentId()
+        public async Task WhenToDoCanBeSplit_ShouldReturnGeneratedProposalsWithParentId()
         {
-            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly();
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(status: ToDoStatusEnum.InProgress);
             SubToDoAIDataDTO firstSubToDo = SubToDoAIDataDTOMother.GenerateCorrectly();
             SubToDoAIDataDTO secondSubToDo = SubToDoAIDataDTOMother.GenerateCorrectly();
             SetupExistingToDo(toDoEntity);
@@ -46,9 +46,9 @@ namespace ToDoList.Application.Tests.ToDos.Services.ProposeSubToDos
         }
 
         [Fact]
-        public async Task WhenToDoExists_ShouldCallGeneratorWithTitleAndDescription()
+        public async Task WhenToDoCanBeSplit_ShouldCallGeneratorWithTitleAndDescription()
         {
-            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly();
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(status: ToDoStatusEnum.InProgress);
             CancellationTokenSource cancellationTokenSource = new();
             SetupExistingToDo(toDoEntity);
             subToDoAIDataGenerator
@@ -97,7 +97,7 @@ namespace ToDoList.Application.Tests.ToDos.Services.ProposeSubToDos
         [Fact]
         public async Task WhenGeneratorFails_ShouldPropagateSubToDoProposalGenerationException()
         {
-            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly();
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(status: ToDoStatusEnum.InProgress);
             SubToDoProposalGenerationException exception = new("The AI service is not available");
             SetupExistingToDo(toDoEntity);
             subToDoAIDataGenerator
@@ -110,6 +110,57 @@ namespace ToDoList.Application.Tests.ToDos.Services.ProposeSubToDos
 
             (await act.Should().ThrowAsync<SubToDoProposalGenerationException>())
                 .Which.Should().BeSameAs(exception);
+        }
+
+        [Theory]
+        [InlineData(ToDoStatusEnum.Finished)]
+        [InlineData(ToDoStatusEnum.Cancelled)]
+        public async Task WhenStatusDoesNotAllowSplitting_ShouldThrowToDoCanNotBeSplitException_AndNotCallGenerator(
+            ToDoStatusEnum status)
+        {
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(status: status);
+
+            await AssertToDoCanNotBeSplit(toDoEntity, $"*{toDoEntity.ToDoId.Value}*{status}*");
+        }
+
+        [Fact]
+        public async Task WhenDueDateHasPassed_ShouldThrowToDoCanNotBeSplitException_AndNotCallGenerator()
+        {
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, dueDate: DateTime.UtcNow.AddDays(-1));
+
+            await AssertToDoCanNotBeSplit(toDoEntity, $"*{toDoEntity.ToDoId.Value}*due date has passed*");
+        }
+
+        [Fact]
+        public async Task WhenToDoIsDeleted_ShouldThrowToDoCanNotBeSplitException_AndNotCallGenerator()
+        {
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, deletedAt: DateTime.UtcNow.AddDays(-1));
+
+            await AssertToDoCanNotBeSplit(toDoEntity, $"*{toDoEntity.ToDoId.Value}*has been deleted*");
+        }
+
+        [Fact]
+        public async Task WhenToDoIsASubToDo_ShouldThrowToDoCanNotBeSplitException_AndNotCallGenerator()
+        {
+            ToDoEntity toDoEntity = ToDoEntityMother.GenerateCorrectly(
+                status: ToDoStatusEnum.InProgress, toDoParentId: Guid.NewGuid());
+
+            await AssertToDoCanNotBeSplit(toDoEntity, $"*{toDoEntity.ToDoId.Value}*is a child ToDo*");
+        }
+
+        private async Task AssertToDoCanNotBeSplit(ToDoEntity toDoEntity, string expectedMessage)
+        {
+            SetupExistingToDo(toDoEntity);
+
+            Func<Task> act = () => subToDoProposer.SubToDoProposeAsync(
+                toDoEntity.ToDoId.Value, CancellationToken.None);
+
+            await act.Should().ThrowAsync<ToDoCanNotBeSplitException>()
+                .WithMessage(expectedMessage);
+
+            VerifyGeneratorIsNotCalled();
         }
 
         private void SetupExistingToDo(ToDoEntity toDoEntity)

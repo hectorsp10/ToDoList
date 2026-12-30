@@ -2,6 +2,7 @@
 using ToDoList.API.ToDos.Contracts;
 using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Application.ToDos.Services.Create;
+using ToDoList.Application.ToDos.Services.CreateSubToDo;
 using ToDoList.Application.ToDos.Services.Get;
 using ToDoList.Application.ToDos.Services.ProposeSubToDos;
 using ToDoList.Application.ToDos.Services.Search;
@@ -22,6 +23,7 @@ namespace ToDoList.API.ToDos.Controllers
         private readonly IToDoGetter toDoGetter;
         private readonly IToDoSoftDeleter toDoSoftDeleter;
         private readonly ISubToDoProposer subToDoProposer;
+        private readonly ISubToDoCreator subToDoCreator;
 
         public ToDosController(
             IToDoCreator toDoCreator,
@@ -29,7 +31,8 @@ namespace ToDoList.API.ToDos.Controllers
             IToDoUpdater toDoUpdater,
             IToDoGetter toDoGetter,
             IToDoSoftDeleter toDoSoftDeleter,
-            ISubToDoProposer subToDoProposer)
+            ISubToDoProposer subToDoProposer,
+            ISubToDoCreator subToDoCreator)
         {
             this.toDoCreator = toDoCreator;
             this.toDoSearcher = toDoSearcher;
@@ -37,6 +40,7 @@ namespace ToDoList.API.ToDos.Controllers
             this.toDoGetter = toDoGetter;
             this.toDoSoftDeleter = toDoSoftDeleter;
             this.subToDoProposer = subToDoProposer;
+            this.subToDoCreator = subToDoCreator;
         }
 
         [HttpPost]
@@ -173,6 +177,7 @@ namespace ToDoList.API.ToDos.Controllers
         [ProducesResponseType<List<SubToDoProposalResponse>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
         public async Task<ActionResult<List<SubToDoProposalResponse>>> ProposeSubToDos(
             [FromRoute] Guid id,
@@ -188,6 +193,37 @@ namespace ToDoList.API.ToDos.Controllers
             }).ToList();
 
             return Ok(response);
+        }
+
+        [HttpPost("sub-to-do")]
+        [ProducesResponseType<ToDoApiResponse>(StatusCodes.Status201Created)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ToDoApiResponse>> CreateSubToDo(
+            [FromBody] CreateSubToDoRequest request,
+            CancellationToken cancellationToken)
+        {
+            SubToDoCreateCommand createCommand = new SubToDoCreateCommand(
+                request.Title,
+                request.Description,
+                request.ToDoParentId
+            );
+
+            ToDoDto dto = await subToDoCreator.SubToDoCreateAsync(createCommand, cancellationToken);
+
+            ToDoApiResponse response = new ToDoApiResponse
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Status = dto.Status,
+                CreationDate = dto.CreationDate,
+                DueDate = dto.DueDate,
+                ToDoParentId = dto.ToDoParentId
+            };
+
+            return Created($"/api/to-dos/{dto.Id}", response);
         }
     }
 }
