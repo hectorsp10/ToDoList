@@ -1,56 +1,38 @@
 # ToDoList
 
-API REST en .NET con arquitectura hexagonal. Proyecto dockerizado y con pipeline de CI
+Aplicación web para gestionar tareas. Permite:
 
-## Requisitos
+- Crear, editar y borrar tareas, con descripción, estado y fecha límite.
+- Dividir una tarea en subtareas, a partir de propuestas generadas por una IA que se ejecuta en tu equipo (opcional).
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker](https://www.docker.com/products/docker-desktop/)
-- [Node.js](https://nodejs.org/) 22.12 o superior, para el frontend
+El proyecto se ha desarrollado como un monolito con arquitectura hexagonal en .NET. Tiene tres partes:
 
-## Puesta en marcha en local
+| Frontend      | React, TypeScript y Vite         |
+| API REST      | ASP.NET Core (.NET 10) y EF Core |
+| Base de datos | SQL Server                       |
 
-Los secretos no están en el repositorio, así que en cada equipo hay que configurarlos una vez.
+## Pasos para lanzar el proyecto en local
 
-1. Crea el fichero `.env` a partir de la plantilla y pon una contraseña para el usuario `sa` de SQL Server (mínimo 8 caracteres, con mayúsculas, minúsculas, números y símbolos):
+Requisitos: [Docker](https://www.docker.com/products/docker-desktop/) en marcha y [Node.js](https://nodejs.org/) 22.12 o superior. 
+Los comandos a continuación son para PowerShell y se ejecutan desde la raíz del repositorio.
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-2. Guarda la connection string en User Secrets, con la **misma contraseña** que en el `.env`:
-
-   ```powershell
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433; Database=ToDoList; User Id=sa; Password=<tu-contraseña>; TrustServerCertificate=True" --project src/ToDoList.API
-   ```
-
-3. Restaura las herramientas locales (`dotnet-ef`):
-
-   ```powershell
-   dotnet tool restore
-   ```
-
-4. Arranca SQL Server:
-
-   ```powershell
-   docker compose up -d
-   ```
-
-5. Ejecuta la API. En entorno Development las migraciones se aplican automáticamente al arrancar:
-
-   ```powershell
-   dotnet run --project src/ToDoList.API
-   ```
-
-## Frontend
-
-Arranca la API con el perfil `https`:
+**1. Crear el fichero `.env`:**
 
 ```powershell
-dotnet run --project src/ToDoList.API --launch-profile https
+Copy-Item .env.example .env
 ```
 
-En otra terminal:
+Abrirlo y escribir una contraseña para la base de datos en `SA_PASSWORD`. Por requisitos de SQLServer, debe tener al menos 8 caracteres, con mayúsculas, minúsculas y números. Evitar los símbolos `$`, `;`, `#` y las comillas, que pueden dar problemas.
+
+**2. Arranca la base de datos y la API:**
+
+```powershell
+docker compose up -d --build
+```
+
+La primera vez tarda unos minutos.
+
+**3. Arranca el frontend (opcional, se puede probar la API sin él):**
 
 ```powershell
 cd frontend
@@ -58,14 +40,55 @@ npm install
 npm run dev
 ```
 
-Se abre en http://localhost:5173. Para usar otra dirección de la API (por ejemplo, la de Docker), define `API_URL` antes de `npm run dev`:
+**4. Abre http://localhost:5173.**
+
+La documentación interactiva de la API está en http://127.0.0.1:8080/scalar.
+
+### Lanzar Ollama para probar las funcionalidades que implementan IA (opcional)
+
+Usan [Ollama](https://ollama.com/), que también se ejecuta en Docker. Descarga el modelo una sola vez (ocupa unos 2,5 GB):
 
 ```powershell
-$env:API_URL = "http://127.0.0.1:8080"
+docker compose --profile ai up -d
+docker exec ollama ollama pull qwen3:4b-instruct
 ```
 
-## Tests
+Sin este paso, el resto de la app funciona igual.
+
+## Desarrollo
+
+Para ejecutar la API fuera de Docker necesitas además el [SDK de .NET 10](https://dotnet.microsoft.com/download) y haber creado el `.env`.
+
+**1. Guarda la conexión a la base de datos** (solo la primera vez), con la misma contraseña que en el `.env`:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=ToDoList;User Id=sa;Password=<tu-contraseña>;TrustServerCertificate=True" --project src/ToDoList.API
+```
+
+**2. Arranca solo la base de datos y ejecuta la API:**
+
+```powershell
+docker compose up -d sqlserver
+dotnet run --project src/ToDoList.API --launch-profile https
+```
+
+**3. Arranca el frontend** en otra terminal, igual que arriba. Al iniciarse usa la API local si está en marcha y, si no, la de Docker. Para usar otra dirección, define la variable de entorno `API_URL`.
+
+### Tests
+
+Docker debe estar en marcha, porque algunos tests usan un SQL Server real:
 
 ```powershell
 dotnet test
+```
+
+## Estructura del código
+
+```
+frontend/                      Interfaz web
+src/ToDoList.Domain/           Reglas de negocio
+src/ToDoList.Application/      Casos de uso
+src/ToDoList.Infrastructure/   Acceso a la base de datos y a la IA
+src/ToDoList.API/              Endpoints HTTP
+tests/                         Tests de cada capa
 ```
