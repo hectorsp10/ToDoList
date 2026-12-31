@@ -18,7 +18,8 @@ API REST de práctica en .NET. El objetivo es **aprender**, no terminar rápido.
 - EF Core con SQL Server.
 - Tests: xUnit, FluentAssertions 7.2.0 (no la 8), Bogus y Moq.
 - OpenAPI + Scalar para la documentación interactiva.
-- Todo el código (clases, métodos, variables) en inglés.
+- Frontend: React + TypeScript + Vite, con TanStack Query.
+- Todo el código (clases, métodos, variables) en inglés. Los textos de la interfaz, en español.
 
 ## Arquitectura
 
@@ -39,6 +40,7 @@ ToDoList/
 ├── Dockerfile                   Imagen de la API (multi-stage: sdk → aspnet)
 ├── .dockerignore
 ├── docker-compose.yml           Servicios sqlserver y api
+├── frontend/                    SPA de React (ver sección Frontend)
 ├── src/
 │   ├── ToDoList.Domain/
 │   │   └── ToDos/
@@ -127,6 +129,25 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 - `ExceptionHandlingMiddleware`: `InvalidToDoException` → 400, `ToDoNotFoundException` → 404 y cualquier otra → 500. Siempre con `ProblemDetails`.
 - Enums serializados como string (`JsonStringEnumConverter`).
 
+## Frontend
+
+```
+frontend/src/
+├── features/to-dos/
+│   ├── api/          Llamadas HTTP y tipos de los contratos
+│   ├── hooks/        Consultas y mutaciones de TanStack Query
+│   ├── components/   ToDoList, ToDoItem, ToDoForm, DeleteToDoDialog, SubToDoProposals
+│   └── model/        Tipos y funciones puras (árbol, fechas, estados)
+├── shared/           Cliente HTTP y componentes genéricos
+└── App.tsx
+```
+
+- Los componentes usan los hooks y los hooks usan `api`. Ningún componente llama a `fetch`.
+- Las reglas de negocio viven en el backend; el frontend solo las refleja para guiar al usuario.
+- Sin router ni librerías de estado global o de componentes.
+- En desarrollo, el proxy de Vite redirige `/api` a `https://localhost:7087` (se cambia con la variable de entorno `API_URL`), así que la API no necesita CORS.
+- Después de cambiar código del frontend, ejecuta `npm run build` y `npm run lint` en `frontend/`.
+
 ## Paquetes permitidos
 
 | Proyecto | Paquetes |
@@ -138,8 +159,9 @@ Los namespaces coinciden con las carpetas. Las carpetas de los tests replican la
 | Application.Tests | `FluentAssertions` 7.2.0, `Bogus`, `Moq` |
 | Infrastructure.Tests | `FluentAssertions` 7.2.0, `Bogus`, `Testcontainers.MsSql` |
 | API.IntegrationTests | `FluentAssertions` 7.2.0, `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.MsSql` |
+| frontend | `@tanstack/react-query` |
 
-Además de estos, solo se permiten los que traen las plantillas de `dotnet new`. Usa la misma versión de EF Core en todos los proyectos.
+Además de estos, solo se permiten los que traen las plantillas de `dotnet new` y la plantilla `react-ts` de Vite. Usa la misma versión de EF Core en todos los proyectos.
 
 ## Convenciones de tests
 
